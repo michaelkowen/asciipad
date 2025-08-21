@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Canvas</title>
+    <meta name="copyright" content="© 2025 Michael Kowen. All rights reserved.">
+    <meta name="author" content="Michael Kowen">
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /*
+         * This style ensures the body takes up the full viewport,
+         * making it the canvas for our characters.
+         * The `cursor` property changes the mouse pointer to a crosshair.
+         */
+        body {
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            cursor: crosshair;
+            overflow: hidden; /* Prevent scrollbars from appearing */
+        }
+    </style>
+</head>
+<body class="bg-white text-black">
+
+    <script>
+    /*
+    Copyright © 2025 Michael Kowen. All rights reserved.
+    Interactive art program - unauthorized copying prohibited.
+    */
+
+
+        // Use a state variable to track if the mouse button is pressed.
+        let isDrawing = false;
+        
+        // This function generates a random printable ASCII character.
+        // It uses characters from ASCII code 33 (!) to 126 (~).
+        const getRandomAsciiChar = () => {
+            const asciiCode = Math.floor(Math.random() * (126 - 33 + 1)) + 33;
+            return String.fromCharCode(asciiCode);
+        };
+
+        // This function creates and places a character at the specified coordinates.
+        const createCharacter = (x, y) => {
+            const character = document.createElement('span');
+            character.textContent = getRandomAsciiChar();
+
+            // Set the absolute position of the character based on the click/tap coordinates.
+            character.style.position = 'absolute';
+            character.style.left = `${x}px`;
+            character.style.top = `${y}px`;
+            
+            // Apply Tailwind classes for styling the character.
+            character.className = 'text-black text-xl pointer-events-none transition-transform duration-100 ease-out transform hover:scale-150';
+
+            // Append the character to the body.
+            document.body.appendChild(character);
+        };
+
+        // Event listener for mouse button press (mousedown).
+        document.body.addEventListener('mousedown', (event) => {
+            isDrawing = true;
+            createCharacter(event.clientX, event.clientY);
+        });
+
+        // Event listener for touch start on mobile devices.
+        document.body.addEventListener('touchstart', (event) => {
+            isDrawing = true;
+            // Use the first touch point to determine the position.
+            if (event.touches.length > 0) {
+                createCharacter(event.touches[0].clientX, event.touches[0].clientY);
+            }
+        });
+
+        // Event listener for mouse movement (mousemove).
+        // It only creates a character if the mouse button is held down (`isDrawing` is true).
+        document.body.addEventListener('mousemove', (event) => {
+            if (isDrawing) {
+                createCharacter(event.clientX, event.clientY);
+            }
+        });
+
+        // Event listener for touch movement (touchmove) on mobile.
+        document.body.addEventListener('touchmove', (event) => {
+            event.preventDefault(); // Prevents scrolling while drawing.
+            if (isDrawing && event.touches.length > 0) {
+                createCharacter(event.touches[0].clientX, event.touches[0].clientY);
+            }
+        });
+
+        // Event listener for mouse button release (mouseup).
+        document.body.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        // Event listener for touch end (touchend) on mobile.
+        document.body.addEventListener('touchend', () => {
+            isDrawing = false;
+        });
+    </script>
+
+    <footer>
+        <p>© 2025 MK </p>
+    </footer>
+</body>
+</html>
